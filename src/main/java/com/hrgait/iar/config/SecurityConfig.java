@@ -41,8 +41,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/api/v1/**").permitAll()
 
                         // Portal Register Internal (Wajib Token Admin)
-//                        .requestMatchers("/api/v1/auth/register").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/api/v1/auth/register").permitAll()
+                        .requestMatchers("/api/v1/auth/register").hasAuthority("ROLE_ADMIN")
 
                         // App
                         .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
