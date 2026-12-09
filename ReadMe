@@ -1,0 +1,32 @@
+
+=======================
++++++ Requirement *****
+=======================
+
+1. Butuh approval akim dan kervin
+2. Level manager
+3. Yang approval GA
+4. Web
+
+
+==========================
+***** Authentication *****
+==========================
+
+ADMIN
+"username": "it-admin"
+"password": "c0b2d1b4c4"
+
+"username": "GA1",
+"password": "Ga1Nusantara"
+
+"username": "GA2",
+"password": "Ga2Nusantara"
+
+"username": "robi",
+"password": "NusantaraTriumph26"
+
+"username": "HRM",
+"password": "HRNusantara1"
+
+
