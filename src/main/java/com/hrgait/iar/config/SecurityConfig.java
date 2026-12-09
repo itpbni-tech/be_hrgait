@@ -68,6 +68,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         List<String> allowedOrigins = List.of(
                 "http://localhost:800",
+                "http://localhost:3001",
                 "http://10.101.56.212:800",
                 "http://202.51.103.154:3001"
         );
