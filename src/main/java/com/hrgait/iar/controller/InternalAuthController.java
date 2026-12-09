@@ -27,7 +27,7 @@ public class InternalAuthController {
 
     // Hanya ADMIN yang bisa mendaftarkan user
     @PostMapping("/register")
-//    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<AuthenticationResponse> registerInternal(
             @Valid @RequestBody InternalRegisterRequest request) {
         return ResponseEntity.ok(internalAuthService.registerInternalUser(request));
