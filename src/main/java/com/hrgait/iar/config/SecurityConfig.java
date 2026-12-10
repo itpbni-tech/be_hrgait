@@ -67,10 +67,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         List<String> allowedOrigins = List.of(
-                "http://localhost:800",
-                "http://localhost:3001",
-                "http://10.101.56.212:800",
-                "http://202.51.103.154:3001"
+                "http://localhost:3000",
+                "http://localhost:85",
+                "http://10.101.56.212:85",
+                "http://202.51.103.154:85"
         );
 
         // Konfigurasi ketat khusus /api/v1/auth/login
