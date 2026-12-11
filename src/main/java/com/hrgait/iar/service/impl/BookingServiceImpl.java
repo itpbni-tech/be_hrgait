@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 /*
@@ -34,7 +37,8 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public List<Booking> getAllBookings() {
-        return bookingRepository.findAll();
+        LocalDateTime today = LocalDate.now(ZoneId.of("Asia/Jakarta")).atStartOfDay();
+        return bookingRepository.findUpcomingOrTodayBookings(today);
     }
 
     @Transactional
