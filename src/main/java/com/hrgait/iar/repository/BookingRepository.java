@@ -24,4 +24,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime
     );
+    @Query("SELECT b FROM Booking b WHERE b.endTime >= :today ORDER BY b.startTime ASC")
+    List<Booking> findUpcomingOrTodayBookings(@Param("today") LocalDateTime today);
 }
