@@ -11,8 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /*
@@ -56,12 +54,8 @@ public class BookingServiceImpl implements BookingService {
             );
         }
 
-        LocalDateTime today = LocalDate.now().atStartOfDay();
         List<Booking> conflicts = bookingRepository.findOverlappingBookings(
-                room.getId(),
-                request.getStartTime(),
-                request.getEndTime(),
-                today
+                room.getId(), request.getStartTime(), request.getEndTime()
         );
 
         if (!conflicts.isEmpty()) {
