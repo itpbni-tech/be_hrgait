@@ -37,7 +37,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
 
-                        // Izinkan preflight OPTIONS untuk endpoint API lainnya
+                        // Izinkan preflight OPTIONS untuk endpoint API lainnya...
                         .requestMatchers(HttpMethod.OPTIONS, "/api/v1/**").permitAll()
 
                         // Portal Register Internal (Wajib Token Admin)
