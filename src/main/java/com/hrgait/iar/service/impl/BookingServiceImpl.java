@@ -1,7 +1,9 @@
 package com.hrgait.iar.service.impl;
 
 
+import com.hrgait.iar.config.BookingMapper;
 import com.hrgait.iar.handler.request.BookingRequest;
+import com.hrgait.iar.handler.response.BookingResponse;
 import com.hrgait.iar.model.Booking;
 import com.hrgait.iar.model.MeetingRoom;
 import com.hrgait.iar.repository.BookingRepository;
@@ -10,6 +12,9 @@ import com.hrgait.iar.service.BookingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,6 +34,7 @@ public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
     private final MeetingRoomRepository roomRepository;
+    private final BookingMapper bookingMapper;
 
     @Override
     public List<MeetingRoom> getAllRooms() {
@@ -43,7 +49,7 @@ public class BookingServiceImpl implements BookingService {
 
     @Transactional
     @Override
-    public Booking createBooking(BookingRequest request) {
+    public BookingResponse createBooking(BookingRequest request) {
         if (!request.getEndTime().isAfter(request.getStartTime())) {
             throw new IllegalArgumentException("Waktu selesai harus setelah waktu mulai.");
         }
@@ -74,29 +80,57 @@ public class BookingServiceImpl implements BookingService {
         booking.setStartTime(request.getStartTime());
         booking.setEndTime(request.getEndTime());
 
-        // idReversal otomatis ter-generate oleh @PrePersist saat save() dipanggil
-        return bookingRepository.save(booking);
+        Booking savedBooking = bookingRepository.save(booking);
+        return bookingMapper.toResponse(savedBooking);
     }
 
     @Transactional
     @Override
-    public void cancelBooking(String idReversal) {
-        if (idReversal == null || idReversal.isBlank()) {
-            throw new IllegalArgumentException("ID Reversal wajib diisi.");
+    public void deleteBooking(Long bookingId, String idReversal) {
+        // 1. Validasi Role Admin (jika menggunakan Spring Security)
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException("Hanya user dengan ROLE_ADMIN yang dapat menghapus booking.");
         }
 
-        // 1. Cari data booking berdasarkan id_reversal
-        Booking booking = bookingRepository.findByIdReversal(idReversal)
+        // 2. Validasi input idReversal tidak kosong
+        if (idReversal == null || idReversal.isBlank()) {
+            throw new IllegalArgumentException("Kode ID Reversal wajib dimasukkan untuk menghapus booking.");
+        }
+
+        // 3. Cari data booking berdasarkan bookingId
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalArgumentException("Booking dengan ID " + bookingId + " tidak ditemukan."));
+
+        // 4. Cocokkan idReversal input dengan idReversal milik bookingId tersebut
+        if (!booking.getIdReversal().equals(idReversal.trim())) {
+            throw new IllegalArgumentException("Kode ID Reversal tidak sesuai dengan Booking ID tersebut.");
+        }
+
+        // 5. Opsional: Cegah hapus jika jadwal rapat sudah selesai
+        if (LocalDateTime.now().isAfter(booking.getEndTime())) {
+            throw new IllegalStateException("Booking yang waktunya sudah berlalu tidak dapat dihapus.");
+        }
+
+        // 6. Hapus booking dari database
+        bookingRepository.delete(booking);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public BookingResponse getBookingByReversalId(String idReversal) {
+        if (idReversal == null || idReversal.isBlank()) {
+            throw new IllegalArgumentException("Kode ID Reversal tidak boleh kosong.");
+        }
+
+        Booking booking = bookingRepository.findByIdReversal(idReversal.trim())
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "Booking tidak ditemukan atau sudah dibatalkan sebelumnya."
+                        "Booking dengan ID Reversal '" + idReversal + "' tidak ditemukan."
                 ));
 
-        // 2. Validasi waktu: cegah pembatalan jika jadwal rapat sudah lewat
-        if (LocalDateTime.now().isAfter(booking.getEndTime())) {
-            throw new IllegalStateException("Booking yang waktunya sudah berlalu tidak dapat dibatalkan.");
-        }
-
-        // 3. Hapus data dari database agar slot ruangan kembali tersedia
-        bookingRepository.delete(booking);
+        return bookingMapper.toResponse(booking);
     }
 }

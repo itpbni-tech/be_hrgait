@@ -2,12 +2,15 @@ package com.hrgait.iar.controller;
 
 
 import com.hrgait.iar.handler.request.BookingRequest;
+import com.hrgait.iar.handler.response.BookingResponse;
 import com.hrgait.iar.model.Booking;
 import com.hrgait.iar.model.MeetingRoom;
 import com.hrgait.iar.service.BookingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,15 +40,24 @@ public class BookingController {
     }
 
     @PostMapping("/bookings")
-    public ResponseEntity<Booking> createBooking(@Valid @RequestBody BookingRequest request) {
-        return ResponseEntity.ok(bookingService.createBooking(request));
+    public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody BookingRequest request) {
+        BookingResponse response = bookingService.createBooking(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @DeleteMapping("/cancel/{idReversal}")
-    public ResponseEntity<?> cancelBooking(@PathVariable String idReversal) {
-        bookingService.cancelBooking(idReversal);
+    @GetMapping("/bookings/reversal/{idReversal}")
+    public ResponseEntity<BookingResponse> getBookingByReversalId(@PathVariable String idReversal) {
+        return ResponseEntity.ok(bookingService.getBookingByReversalId(idReversal));
+    }
+
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @DeleteMapping("/bookings/{bookingId}")
+    public ResponseEntity deleteBooking(
+            @PathVariable Long bookingId,
+            @RequestParam("idReversal") String idReversal) {
+        bookingService.deleteBooking(bookingId, idReversal);
         return ResponseEntity.ok(Map.of(
-                "message", "Booking berhasil dibatalkan dan jadwal ruangan kembali tersedia."
+                "message", "Booking ID " + bookingId + " berhasil dihapus."
         ));
     }
 }

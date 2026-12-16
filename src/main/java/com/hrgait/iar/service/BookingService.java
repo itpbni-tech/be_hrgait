@@ -2,6 +2,7 @@ package com.hrgait.iar.service;
 
 
 import com.hrgait.iar.handler.request.BookingRequest;
+import com.hrgait.iar.handler.response.BookingResponse;
 import com.hrgait.iar.model.Booking;
 import com.hrgait.iar.model.MeetingRoom;
 import com.hrgait.iar.repository.BookingRepository;
@@ -24,6 +25,7 @@ public interface BookingService {
 
     List<Booking> getAllBookings();
 
-    Booking createBooking(BookingRequest request);
-    void cancelBooking(String idReversal);
+    BookingResponse createBooking(BookingRequest request);
+    void deleteBooking(Long bookingId, String idReversal);
+    BookingResponse getBookingByReversalId(String idReversal);
 }
