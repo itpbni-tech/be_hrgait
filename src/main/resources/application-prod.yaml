@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: hrgait
+
+  # Konfigurasi Koneksi Database (PostgreSQL)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hrgait_prod
+    username: postgres
+    password: Nusantara1226HrGaIt
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        temp:
+          use_jdbc_metadata_defaults: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true # Mengizinkan migrasi pada database yang sudah berisi data
+    locations: classpath:db/migration # Lokasi penyimpanan skrip SQL
+
+# Konfigurasi Port Server API
+server:
+  port: 8540
+
+# Custom Properties untuk Secret Key JWT
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET_KEY:404E635266695A586E3272357538782F413F44284724686250645367248B5970}
+      expiration: 86400000 # 24 Jam dalam milidetik
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
