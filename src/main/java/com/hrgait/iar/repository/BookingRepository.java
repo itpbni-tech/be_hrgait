@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /*
  * @author {Riset Inovasi Ekosistem Komputasi - RIEK}
@@ -26,4 +27,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     );
     @Query("SELECT b FROM Booking b WHERE b.endTime >= :today ORDER BY b.startTime ASC")
     List<Booking> findUpcomingOrTodayBookings(@Param("today") LocalDateTime today);
+
+    Optional<Booking> findByIdReversal(String idReversal);
 }

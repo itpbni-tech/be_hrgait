@@ -11,7 +11,7 @@ ADMIN
 "username": "it-admin"
 "password": "c0b2d1b4c4"
 
-"username": "GA1",
+"username": "GA1", -> Prod "ga1"
 "password": "Ga1Nusantara"
 
 "username": "GA2",
@@ -20,6 +20,6 @@ ADMIN
 "username": "robi",
 "password": "NusantaraTriumph26"
 
-"username": "hrm",
+"username": "HRM", -> Prod "hrm"
 "password": "HRNusantara1"
 

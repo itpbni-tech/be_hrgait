@@ -74,15 +74,29 @@ public class BookingServiceImpl implements BookingService {
         booking.setStartTime(request.getStartTime());
         booking.setEndTime(request.getEndTime());
 
+        // idReversal otomatis ter-generate oleh @PrePersist saat save() dipanggil
         return bookingRepository.save(booking);
     }
 
-    @Override
     @Transactional
-    public void cancelBooking(Long bookingId) {
-        if (!bookingRepository.existsById(bookingId)) {
-            throw new IllegalArgumentException("Data booking tidak ditemukan.");
+    @Override
+    public void cancelBooking(String idReversal) {
+        if (idReversal == null || idReversal.isBlank()) {
+            throw new IllegalArgumentException("ID Reversal wajib diisi.");
         }
-        bookingRepository.deleteById(bookingId);
+
+        // 1. Cari data booking berdasarkan id_reversal
+        Booking booking = bookingRepository.findByIdReversal(idReversal)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Booking tidak ditemukan atau sudah dibatalkan sebelumnya."
+                ));
+
+        // 2. Validasi waktu: cegah pembatalan jika jadwal rapat sudah lewat
+        if (LocalDateTime.now().isAfter(booking.getEndTime())) {
+            throw new IllegalStateException("Booking yang waktunya sudah berlalu tidak dapat dibatalkan.");
+        }
+
+        // 3. Hapus data dari database agar slot ruangan kembali tersedia
+        bookingRepository.delete(booking);
     }
 }

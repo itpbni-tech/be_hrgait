@@ -7,7 +7,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.security.SecureRandom;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /*
  * @author {Riset Inovasi Ekosistem Komputasi - RIEK}
@@ -25,6 +28,9 @@ public class Booking {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "id_reversal", unique = true, nullable = false, updatable = false, length = 30)
+    private String idReversal;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "room_id", nullable = false)
@@ -44,5 +50,24 @@ public class Booking {
 
     @Column(name = "end_time", nullable = false)
     private LocalDateTime endTime;
+
+    @PrePersist
+    protected void generateReversalId() {
+        if (this.idReversal == null) {
+            String datePart = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE); // Contoh: 20261216
+            String randomPart = generateRandomAlphaNumeric(6);
+            this.idReversal = "REV-" + datePart + "-" + randomPart;
+        }
+    }
+
+    private String generateRandomAlphaNumeric(int length) {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        return sb.toString();
+    }
 }
 

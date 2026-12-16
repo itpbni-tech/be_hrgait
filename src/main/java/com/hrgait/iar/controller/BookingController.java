@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /*
  * @author {Riset Inovasi Ekosistem Komputasi - RIEK}
@@ -40,9 +41,11 @@ public class BookingController {
         return ResponseEntity.ok(bookingService.createBooking(request));
     }
 
-    @DeleteMapping("/bookings/{id}")
-    public ResponseEntity<String> cancelBooking(@PathVariable Long id) {
-        bookingService.cancelBooking(id);
-        return ResponseEntity.ok("Booking berhasil dibatalkan.");
+    @DeleteMapping("/cancel/{idReversal}")
+    public ResponseEntity<?> cancelBooking(@PathVariable String idReversal) {
+        bookingService.cancelBooking(idReversal);
+        return ResponseEntity.ok(Map.of(
+                "message", "Booking berhasil dibatalkan dan jadwal ruangan kembali tersedia."
+        ));
     }
 }

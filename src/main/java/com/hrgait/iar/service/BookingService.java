@@ -24,8 +24,6 @@ public interface BookingService {
 
     List<Booking> getAllBookings();
 
-    @Transactional
     Booking createBooking(BookingRequest request);
-
-    void cancelBooking(Long bookingId);
+    void cancelBooking(String idReversal);
 }
