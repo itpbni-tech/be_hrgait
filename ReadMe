@@ -16,13 +16,10 @@ ADMIN
 MANAGER
 "username": "GA1", -> Prod "ga1"
 "password": "Ga1Nusantara"
-
 "username": "GA2",
 "password": "Ga2Nusantara"
-
 "username": "robi",
 "password": "NusantaraTriumph26"
-
 "username": "HRM", -> Prod "hrm"
 "password": "HRNusantara1"
 
